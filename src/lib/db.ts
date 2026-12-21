@@ -1,0 +1,201 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import mongoose, { Schema, type Model } from 'mongoose';
+import type { GameId, PublicUser, UserScores } from '@/types/game';
+
+export interface StoredUser {
+  id: string;
+  username: string;
+  passwordHash: string;
+  scores: UserScores;
+}
+
+interface UserDocument extends mongoose.Document {
+  username: string;
+  passwordHash: string;
+  scores: UserScores;
+}
+
+const UserSchema = new Schema<UserDocument>(
+  {
+    username: {
+      type: String,
+      required: true,
+      unique: true,
+      trim: true,
+      lowercase: true,
+    },
+    passwordHash: { type: String, required: true },
+    scores: {
+      snake: { type: Number, default: 0 },
+      flappy: { type: Number, default: 0 },
+      dino: { type: Number, default: 0 },
+    },
+  },
+  { timestamps: true }
+);
+
+const UserModel: Model<UserDocument> =
+  (mongoose.models.User as Model<UserDocument>) ||
+  mongoose.model<UserDocument>('User', UserSchema);
+
+const globalForMongoose = globalThis as unknown as {
+  mongooseConn?: Promise<typeof mongoose>;
+};
+
+export function isMongoConfigured(): boolean {
+  return Boolean(process.env.MONGODB_URI && process.env.MONGODB_URI.trim());
+}
+
+async function connectMongo(): Promise<void> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error('MONGODB_URI is not configured');
+  }
+
+  if (mongoose.connection.readyState === 1) return;
+
+  if (!globalForMongoose.mongooseConn) {
+    globalForMongoose.mongooseConn = mongoose.connect(uri, {
+      bufferCommands: false,
+    });
+  }
+
+  await globalForMongoose.mongooseConn;
+}
+
+// Local JSON fallback when MONGODB_URI is not set yet
+const LOCAL_DB_PATH = path.join(process.cwd(), '.data', 'users.json');
+
+async function readLocalUsers(): Promise<StoredUser[]> {
+  try {
+    const raw = await fs.readFile(LOCAL_DB_PATH, 'utf8');
+    return JSON.parse(raw) as StoredUser[];
+  } catch {
+    return [];
+  }
+}
+
+async function writeLocalUsers(users: StoredUser[]): Promise<void> {
+  await fs.mkdir(path.dirname(LOCAL_DB_PATH), { recursive: true });
+  await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(users, null, 2), 'utf8');
+}
+
+export function toPublicUser(user: StoredUser): PublicUser {
+  return {
+    id: user.id,
+    username: user.username,
+    scores: {
+      snake: user.scores?.snake ?? 0,
+      flappy: user.scores?.flappy ?? 0,
+      dino: user.scores?.dino ?? 0,
+    },
+  };
+}
+
+export async function findUserByUsername(
+  username: string
+): Promise<StoredUser | null> {
+  const normalized = username.trim().toLowerCase();
+
+  if (isMongoConfigured()) {
+    await connectMongo();
+    const doc = await UserModel.findOne({ username: normalized }).lean();
+    if (!doc) return null;
+    return {
+      id: String(doc._id),
+      username: doc.username,
+      passwordHash: doc.passwordHash,
+      scores: doc.scores ?? { snake: 0, flappy: 0, dino: 0 },
+    };
+  }
+
+  const users = await readLocalUsers();
+  return users.find((u) => u.username === normalized) ?? null;
+}
+
+export async function findUserById(id: string): Promise<StoredUser | null> {
+  if (isMongoConfigured()) {
+    await connectMongo();
+    if (!mongoose.Types.ObjectId.isValid(id)) return null;
+    const doc = await UserModel.findById(id).lean();
+    if (!doc) return null;
+    return {
+      id: String(doc._id),
+      username: doc.username,
+      passwordHash: doc.passwordHash,
+      scores: doc.scores ?? { snake: 0, flappy: 0, dino: 0 },
+    };
+  }
+
+  const users = await readLocalUsers();
+  return users.find((u) => u.id === id) ?? null;
+}
+
+export async function createUser(
+  username: string,
+  passwordHash: string
+): Promise<StoredUser> {
+  const normalized = username.trim().toLowerCase();
+  const initialScores: UserScores = { snake: 0, flappy: 0, dino: 0 };
+
+  if (isMongoConfigured()) {
+    await connectMongo();
+    const doc = await UserModel.create({
+      username: normalized,
+      passwordHash,
+      scores: initialScores,
+    });
+    return {
+      id: String(doc._id),
+      username: doc.username,
+      passwordHash: doc.passwordHash,
+      scores: initialScores,
+    };
+  }
+
+  const users = await readLocalUsers();
+  const newUser: StoredUser = {
+    id: crypto.randomUUID(),
+    username: normalized,
+    passwordHash,
+    scores: initialScores,
+  };
+  users.push(newUser);
+  await writeLocalUsers(users);
+  return newUser;
+}
+
+export async function updateUserHighScore(
+  userId: string,
+  gameId: GameId,
+  score: number
+): Promise<UserScores | null> {
+  const safeScore = Math.max(0, Math.floor(score));
+
+  if (isMongoConfigured()) {
+    await connectMongo();
+    if (!mongoose.Types.ObjectId.isValid(userId)) return null;
+    const doc = await UserModel.findById(userId);
+    if (!doc) return null;
+    if (safeScore > (doc.scores?.[gameId] ?? 0)) {
+      doc.scores[gameId] = safeScore;
+      await doc.save();
+    }
+    return {
+      snake: doc.scores.snake ?? 0,
+      flappy: doc.scores.flappy ?? 0,
+      dino: doc.scores.dino ?? 0,
+    };
+  }
+
+  const users = await readLocalUsers();
+  const idx = users.findIndex((u) => u.id === userId);
+  if (idx === -1) return null;
+  if (safeScore > (users[idx].scores[gameId] ?? 0)) {
+    users[idx].scores[gameId] = safeScore;
+    await writeLocalUsers(users);
+  }
+  return users[idx].scores;
+}

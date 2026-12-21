@@ -1,69 +1,218 @@
-import Image from "next/image";
+'use client';
+
+import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import AuthScreen from '@/components/AuthScreen';
+import GameGrid from '@/components/GameGrid';
+import MobileControls from '@/components/MobileControls';
+import {
+  GAME_CATALOG,
+  type GameId,
+  type PublicUser,
+  type UserScores,
+} from '@/types/game';
+import type { GameOverPayload, InputAction } from '@/game/EventBus';
+
+const PhaserGame = dynamic(() => import('@/components/PhaserGame'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex w-full max-w-[800px] aspect-[4/3] items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-400">
+      Đang tải trò chơi...
+    </div>
+  ),
+});
 
 export default function Home() {
+  const [user, setUser] = useState<PublicUser | null>(null);
+  const [storageMode, setStorageMode] = useState<'mongodb' | 'local-json'>(
+    'local-json'
+  );
+  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
+  const [selectedGame, setSelectedGame] = useState<GameId | null>(null);
+  const [score, setScore] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then(
+        (data: {
+          user?: PublicUser | null;
+          storageMode?: 'mongodb' | 'local-json';
+        }) => {
+          if (!active) return;
+          setUser(data.user ?? null);
+          if (data.storageMode) setStorageMode(data.storageMode);
+        }
+      )
+      .catch(() => {
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setIsLoadingAuth(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedGame) return;
+
+    let isMounted = true;
+    let cleanup: (() => void) | undefined;
+
+    import('@/game/EventBus').then(({ EventBus, GAME_EVENTS }) => {
+      if (!isMounted) return;
+
+      const handleScoreUpdated = (newScore: number) => {
+        setScore(newScore);
+      };
+
+      const handleGameOver = async (payload: GameOverPayload) => {
+        try {
+          const res = await fetch('/api/scores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) return;
+          const data = (await res.json()) as { scores?: UserScores };
+          if (data.scores && isMounted) {
+            setUser((prev) =>
+              prev ? { ...prev, scores: data.scores! } : prev
+            );
+          }
+        } catch {
+          // Ignore transient network errors on score save
+        }
+      };
+
+      EventBus.on(GAME_EVENTS.SCORE_UPDATED, handleScoreUpdated);
+      EventBus.on(GAME_EVENTS.GAME_OVER, handleGameOver);
+
+      cleanup = () => {
+        EventBus.off(GAME_EVENTS.SCORE_UPDATED, handleScoreUpdated);
+        EventBus.off(GAME_EVENTS.GAME_OVER, handleGameOver);
+      };
+    });
+
+    return () => {
+      isMounted = false;
+      cleanup?.();
+    };
+  }, [selectedGame]);
+
+  const handleReset = async () => {
+    const { EventBus, GAME_EVENTS } = await import('@/game/EventBus');
+    EventBus.emit(GAME_EVENTS.RESET_GAME);
+  };
+
+  const handleVirtualAction = async (action: InputAction) => {
+    const { EventBus, GAME_EVENTS } = await import('@/game/EventBus');
+    EventBus.emit(GAME_EVENTS.INPUT_ACTION, action);
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    setSelectedGame(null);
+    setUser(null);
+    setScore(0);
+  };
+
+  if (isLoadingAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-400">
+        Đang kiểm tra phiên đăng nhập...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthScreen
+        storageMode={storageMode}
+        onAuthenticated={(loggedInUser) => setUser(loggedInUser)}
+      />
+    );
+  }
+
+  if (!selectedGame) {
+    return (
+      <GameGrid
+        user={user}
+        onSelectGame={(gameId) => {
+          setScore(0);
+          setSelectedGame(gameId);
+        }}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  const currentGameMeta = GAME_CATALOG.find((g) => g.id === selectedGame)!;
+  const bestScore = Math.max(user.scores[selectedGame] ?? 0, score);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 p-4 text-slate-100">
+      <header className="flex w-full max-w-[800px] flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/90 px-5 py-3 shadow-lg">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedGame(null);
+              setScore(0);
+            }}
+            className="cursor-pointer rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+          >
+            ← Chọn game
+          </button>
+          <div>
+            <h1 className="text-base font-bold text-white">
+              {currentGameMeta.badge} {currentGameMeta.title}
+            </h1>
+            <p className="text-xs text-slate-400">{currentGameMeta.controls}</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-slate-800 px-3.5 py-1.5 text-right">
+            <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+              Điểm
+            </span>
+            <span className="font-mono text-lg font-bold text-amber-400">
+              {score}
+            </span>
+          </div>
+
+          <div className="rounded-lg bg-slate-800 px-3.5 py-1.5 text-right">
+            <span className="block text-[10px] uppercase tracking-wider text-slate-400">
+              Kỷ lục
+            </span>
+            <span className="font-mono text-lg font-bold text-emerald-400">
+              {bestScore}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleReset}
+            className="cursor-pointer rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 active:scale-95"
+          >
+            Chơi lại
+          </button>
+        </div>
+      </header>
+
+      <PhaserGame key={selectedGame} gameId={selectedGame} />
+
+      <div className="w-full max-w-[800px] md:hidden">
+        <MobileControls
+          gameId={selectedGame}
+          onAction={handleVirtualAction}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
