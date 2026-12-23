@@ -1,9 +1,11 @@
-export type GameId = 'snake' | 'flappy' | 'dino';
+export type GameId = 'snake' | 'flappy' | 'dino' | 'chess' | 'xiangqi';
 
 export interface UserScores {
   snake: number;
   flappy: number;
   dino: number;
+  chess: number;
+  xiangqi: number;
 }
 
 export interface PublicUser {
@@ -52,5 +54,25 @@ export const GAME_CATALOG: GameMetadata[] = [
     controls: 'Space / W để nhảy, S / Mũi tên xuống để cúi',
     badge: '🦖',
     accentColor: 'from-sky-500/20 to-indigo-500/10 border-sky-500/40',
+  },
+  {
+    id: 'chess',
+    title: 'Cờ Vua',
+    subtitle: '1 hoặc 2 người chơi',
+    description:
+      'Đấu trí cùng máy với 3 mức độ khó hoặc chơi 2 người trực tiếp trên cùng thiết bị.',
+    controls: 'Chạm hoặc Click chọn quân cờ và ô muốn đi',
+    badge: '♟️',
+    accentColor: 'from-violet-500/20 to-fuchsia-500/10 border-violet-500/40',
+  },
+  {
+    id: 'xiangqi',
+    title: 'Cờ Tướng',
+    subtitle: '1 hoặc 2 người chơi',
+    description:
+      'Cờ tướng truyền thống với chế độ đấu với máy (3 mức độ) và chế độ 2 người chơi.',
+    controls: 'Chạm hoặc Click chọn quân cờ và điểm muốn đi',
+    badge: '🏮',
+    accentColor: 'from-rose-500/20 to-orange-500/10 border-rose-500/40',
   },
 ];

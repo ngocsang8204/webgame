@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import AuthScreen from '@/components/AuthScreen';
 import GameGrid from '@/components/GameGrid';
 import MobileControls from '@/components/MobileControls';
+import ChessGame from '@/components/ChessGame';
+import XiangqiGame from '@/components/XiangqiGame';
 import {
   GAME_CATALOG,
   type GameId,
@@ -57,8 +59,27 @@ export default function Home() {
     };
   }, []);
 
+  const saveScore = useCallback(async (gameId: GameId, finalScore: number) => {
+    try {
+      const res = await fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gameId, score: finalScore }),
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { scores?: UserScores };
+      if (data.scores) {
+        setUser((prev) => (prev ? { ...prev, scores: data.scores! } : prev));
+      }
+    } catch {
+      // Ignore transient network errors on score save
+    }
+  }, []);
+
   useEffect(() => {
-    if (!selectedGame) return;
+    if (!selectedGame || selectedGame === 'chess' || selectedGame === 'xiangqi') {
+      return;
+    }
 
     let isMounted = true;
     let cleanup: (() => void) | undefined;
@@ -70,22 +91,9 @@ export default function Home() {
         setScore(newScore);
       };
 
-      const handleGameOver = async (payload: GameOverPayload) => {
-        try {
-          const res = await fetch('/api/scores', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          if (!res.ok) return;
-          const data = (await res.json()) as { scores?: UserScores };
-          if (data.scores && isMounted) {
-            setUser((prev) =>
-              prev ? { ...prev, scores: data.scores! } : prev
-            );
-          }
-        } catch {
-          // Ignore transient network errors on score save
+      const handleGameOver = (payload: GameOverPayload) => {
+        if (isMounted) {
+          void saveScore(payload.gameId, payload.score);
         }
       };
 
@@ -102,7 +110,7 @@ export default function Home() {
       isMounted = false;
       cleanup?.();
     };
-  }, [selectedGame]);
+  }, [selectedGame, saveScore]);
 
   const handleReset = async () => {
     const { EventBus, GAME_EVENTS } = await import('@/game/EventBus');
@@ -153,6 +161,8 @@ export default function Home() {
 
   const currentGameMeta = GAME_CATALOG.find((g) => g.id === selectedGame)!;
   const bestScore = Math.max(user.scores[selectedGame] ?? 0, score);
+  const isBoardGame =
+    selectedGame === 'chess' || selectedGame === 'xiangqi';
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 p-4 text-slate-100">
@@ -195,24 +205,44 @@ export default function Home() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleReset}
-            className="cursor-pointer rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 active:scale-95"
-          >
-            Chơi lại
-          </button>
+          {!isBoardGame && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="cursor-pointer rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 active:scale-95"
+            >
+              Chơi lại
+            </button>
+          )}
         </div>
       </header>
 
-      <PhaserGame key={selectedGame} gameId={selectedGame} />
-
-      <div className="w-full max-w-[800px] md:hidden">
-        <MobileControls
-          gameId={selectedGame}
-          onAction={handleVirtualAction}
+      {selectedGame === 'chess' ? (
+        <ChessGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('chess', finalScore)}
         />
-      </div>
+      ) : selectedGame === 'xiangqi' ? (
+        <XiangqiGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('xiangqi', finalScore)}
+        />
+      ) : (
+        <>
+          <PhaserGame key={selectedGame} gameId={selectedGame} />
+
+          <div className="w-full max-w-[800px] md:hidden">
+            <MobileControls
+              gameId={selectedGame}
+              onAction={handleVirtualAction}
+            />
+          </div>
+        </>
+      )}
     </main>
   );
 }

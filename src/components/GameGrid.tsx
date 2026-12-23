@@ -36,7 +36,7 @@ export default function GameGrid({
           </button>
         </header>
 
-        <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {GAME_CATALOG.map((game) => {
             const bestScore = user.scores[game.id] ?? 0;
 

@@ -4,7 +4,7 @@ import { SnakeScene } from './scenes/SnakeScene';
 import { FlappyScene } from './scenes/FlappyScene';
 import { DinoScene } from './scenes/DinoScene';
 
-const SCENE_BY_GAME: Record<GameId, typeof Phaser.Scene> = {
+const SCENE_BY_GAME: Partial<Record<GameId, typeof Phaser.Scene>> = {
   snake: SnakeScene,
   flappy: FlappyScene,
   dino: DinoScene,

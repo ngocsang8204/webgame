@@ -31,6 +31,8 @@ const UserSchema = new Schema<UserDocument>(
       snake: { type: Number, default: 0 },
       flappy: { type: Number, default: 0 },
       dino: { type: Number, default: 0 },
+      chess: { type: Number, default: 0 },
+      xiangqi: { type: Number, default: 0 },
     },
   },
   { timestamps: true }
@@ -90,6 +92,8 @@ export function toPublicUser(user: StoredUser): PublicUser {
       snake: user.scores?.snake ?? 0,
       flappy: user.scores?.flappy ?? 0,
       dino: user.scores?.dino ?? 0,
+      chess: user.scores?.chess ?? 0,
+      xiangqi: user.scores?.xiangqi ?? 0,
     },
   };
 }
@@ -107,7 +111,7 @@ export async function findUserByUsername(
       id: String(doc._id),
       username: doc.username,
       passwordHash: doc.passwordHash,
-      scores: doc.scores ?? { snake: 0, flappy: 0, dino: 0 },
+      scores: doc.scores ?? { snake: 0, flappy: 0, dino: 0, chess: 0, xiangqi: 0 },
     };
   }
 
@@ -125,7 +129,7 @@ export async function findUserById(id: string): Promise<StoredUser | null> {
       id: String(doc._id),
       username: doc.username,
       passwordHash: doc.passwordHash,
-      scores: doc.scores ?? { snake: 0, flappy: 0, dino: 0 },
+      scores: doc.scores ?? { snake: 0, flappy: 0, dino: 0, chess: 0, xiangqi: 0 },
     };
   }
 
@@ -138,7 +142,7 @@ export async function createUser(
   passwordHash: string
 ): Promise<StoredUser> {
   const normalized = username.trim().toLowerCase();
-  const initialScores: UserScores = { snake: 0, flappy: 0, dino: 0 };
+  const initialScores: UserScores = { snake: 0, flappy: 0, dino: 0, chess: 0, xiangqi: 0 };
 
   if (isMongoConfigured()) {
     await connectMongo();
@@ -187,6 +191,8 @@ export async function updateUserHighScore(
       snake: doc.scores.snake ?? 0,
       flappy: doc.scores.flappy ?? 0,
       dino: doc.scores.dino ?? 0,
+      chess: doc.scores.chess ?? 0,
+      xiangqi: doc.scores.xiangqi ?? 0,
     };
   }
 
