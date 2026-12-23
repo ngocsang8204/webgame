@@ -477,6 +477,8 @@ export default function ChessGame({
   // Recompute board matrix from current FEN
   const boardView = new Chess(fen).board();
   const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  const isFlipped =
+    gameMode === 'online' && room !== null && room.guestId === currentUserId;
 
   return (
     <div className="flex w-full max-w-[800px] flex-col items-center gap-4">
@@ -588,8 +590,11 @@ export default function ChessGame({
         />
 
         <div className="absolute inset-0 grid grid-cols-8 grid-rows-8">
-          {boardView.map((row, rowIdx) =>
-            row.map((cell, colIdx) => {
+          {Array.from({ length: 8 }, (_, displayRowIdx) =>
+            Array.from({ length: 8 }, (_, displayColIdx) => {
+              const rowIdx = isFlipped ? 7 - displayRowIdx : displayRowIdx;
+              const colIdx = isFlipped ? 7 - displayColIdx : displayColIdx;
+              const cell = boardView[rowIdx][colIdx];
               const square = `${files[colIdx]}${8 - rowIdx}` as Square;
               const isSelected = selectedSquare === square;
               const isLegalTarget = legalTargets.includes(square);

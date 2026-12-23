@@ -401,6 +401,9 @@ export default function XiangqiGame({
     );
   };
 
+  const isFlipped =
+    gameMode === 'online' && room !== null && room.guestId === currentUserId;
+
   return (
     <div className="flex w-full max-w-[800px] flex-col items-center gap-3">
       {/* Mode & Difficulty bar */}
@@ -636,8 +639,11 @@ export default function XiangqiGame({
 
           {/* Interactive 9x10 Grid centered on intersections */}
           <div className="absolute -inset-[5.55%] grid grid-cols-9 grid-rows-10">
-            {board.map((row, r) =>
-              row.map((piece, c) => {
+            {Array.from({ length: 10 }, (_, displayR) =>
+              Array.from({ length: 9 }, (_, displayC) => {
+                const r = isFlipped ? 9 - displayR : displayR;
+                const c = isFlipped ? 8 - displayC : displayC;
+                const piece = board[r][c];
                 const isSelected = selected?.r === r && selected?.c === c;
                 const isTarget = legalMoves.some(
                   (m) => m.toR === r && m.toC === c
@@ -650,7 +656,7 @@ export default function XiangqiGame({
                   <button
                     key={`${r}-${c}`}
                     type="button"
-                    onClick={() => handleCellClick(r, c)}
+                    onClick={() => void handleCellClick(r, c)}
                     aria-label={`Hàng ${r + 1} Cột ${c + 1}`}
                     className="relative flex cursor-pointer items-center justify-center"
                   >
