@@ -12,6 +12,14 @@ const VALID_GAMES: GameId[] = [
   'tienlen',
   'quickchess',
   'anmay',
+  'shogi',
+  'minesweeper',
+  'sudoku',
+  'nonogram',
+  'baucua',
+  'caro',
+  'checkers',
+  'oanquan',
 ];
 
 export async function POST(request: Request) {

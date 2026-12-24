@@ -6,7 +6,15 @@ export type GameId =
   | 'xiangqi'
   | 'tienlen'
   | 'quickchess'
-  | 'anmay';
+  | 'anmay'
+  | 'shogi'
+  | 'minesweeper'
+  | 'sudoku'
+  | 'nonogram'
+  | 'baucua'
+  | 'caro'
+  | 'checkers'
+  | 'oanquan';
 
 export interface UserScores {
   snake: number;
@@ -17,6 +25,14 @@ export interface UserScores {
   tienlen: number;
   quickchess: number;
   anmay: number;
+  shogi: number;
+  minesweeper: number;
+  sudoku: number;
+  nonogram: number;
+  baucua: number;
+  caro: number;
+  checkers: number;
+  oanquan: number;
 }
 
 export interface PublicUser {
@@ -109,11 +125,91 @@ export const GAME_CATALOG: GameMetadata[] = [
   {
     id: 'anmay',
     title: 'Bài Ăn Mày',
-    subtitle: 'Đấu Trí 10 Lá',
+    subtitle: 'Đấu Trí 6 Lá',
     description:
       'Bộ 6 lá (4×10♦, 1×K♥, 1×A♠). Chia 3 lá mỗi bên, vòng khắc chế K > 10 > A > K. Luân phiên đổi phe K/A sau mỗi ván!',
     controls: 'Chọn 1 lá úp xuống trong 10 giây mỗi lượt',
     badge: '🎭',
     accentColor: 'from-fuchsia-500/20 to-amber-500/10 border-fuchsia-500/40',
+  },
+  {
+    id: 'shogi',
+    title: 'Cờ Shogi',
+    subtitle: '1 hoặc 2 người chơi',
+    description:
+      'Cờ tướng Nhật Bản 9×9: ăn quân đối thủ có thể thả lại xuống bàn, phong cấp khi vào vùng địch.',
+    controls: 'Chạm hoặc Click chọn quân / quân dự bị để đi hoặc thả',
+    badge: '🏯',
+    accentColor: 'from-amber-500/20 to-orange-500/10 border-amber-500/40',
+  },
+  {
+    id: 'minesweeper',
+    title: 'Gỡ Mìn',
+    subtitle: 'Giải Đố Cổ Điển',
+    description:
+      'Mở hết các ô an toàn và cắm cờ đánh dấu mìn dựa vào các con số gợi ý xung quanh.',
+    controls: 'Chạm để mở ô, bật chế độ Cắm cờ để đánh dấu mìn',
+    badge: '💣',
+    accentColor: 'from-slate-500/20 to-zinc-500/10 border-slate-500/40',
+  },
+  {
+    id: 'sudoku',
+    title: 'Sudoku',
+    subtitle: 'Trí Tuệ 9×9',
+    description:
+      'Điền các số từ 1 đến 9 sao cho mỗi hàng, cột và vùng 3×3 không trùng lặp.',
+    controls: 'Chọn ô trống và bấm số 1–9 để điền',
+    badge: '🔢',
+    accentColor: 'from-indigo-500/20 to-blue-500/10 border-indigo-500/40',
+  },
+  {
+    id: 'nonogram',
+    title: 'Nonogram',
+    subtitle: 'Tranh Logic',
+    description:
+      'Tô các ô trên lưới dựa vào dãy số gợi ý theo hàng và cột để hoàn thành bức tranh.',
+    controls: 'Chạm ô để tô hoặc đánh dấu X loại trừ',
+    badge: '🧩',
+    accentColor: 'from-teal-500/20 to-emerald-500/10 border-teal-500/40',
+  },
+  {
+    id: 'baucua',
+    title: 'Bầu Cua Tôm Cá',
+    subtitle: 'Giải Trí Vui Nhộn',
+    description:
+      'Lắc 3 viên xúc xắc Bầu, Cua, Tôm, Cá, Gà, Nai để giải trí vui vẻ (không cá cược).',
+    controls: 'Chọn linh vật yêu thích rồi bấm Lắc Bầu Cua',
+    badge: '🎲',
+    accentColor: 'from-red-500/20 to-amber-500/10 border-red-500/40',
+  },
+  {
+    id: 'caro',
+    title: 'Cờ Caro',
+    subtitle: '1 hoặc 2 người chơi',
+    description:
+      'Đánh X/O trên bàn cờ 15×15. Ai xếp đủ 5 quân liên tiếp theo hàng ngang, dọc hoặc chéo sẽ thắng!',
+    controls: 'Chạm hoặc Click vào ô trống để đánh X/O',
+    badge: '⭕',
+    accentColor: 'from-sky-500/20 to-cyan-500/10 border-sky-500/40',
+  },
+  {
+    id: 'checkers',
+    title: 'Cờ Checker',
+    subtitle: '1 hoặc 2 người chơi',
+    description:
+      'Di chuyển chéo trên bàn 8×8, nhảy qua ăn quân đối thủ (ăn liên tiếp) và phong Vua ở cuối bàn.',
+    controls: 'Chọn quân và ô chéo hợp lệ để di chuyển hoặc ăn quân',
+    badge: '🔴',
+    accentColor: 'from-rose-500/20 to-pink-500/10 border-rose-500/40',
+  },
+  {
+    id: 'oanquan',
+    title: 'Ô Ăn Quan',
+    subtitle: 'Dân Gian Việt Nam',
+    description:
+      'Rải quân theo chiều kim đồng hồ hoặc ngược lại, ăn dân và ăn Quan để giành tổng điểm cao hơn!',
+    controls: 'Chọn 1 ô dân bên mình và chọn hướng rải (Trái / Phải)',
+    badge: '🪨',
+    accentColor: 'from-lime-500/20 to-emerald-500/10 border-lime-500/40',
   },
 ];

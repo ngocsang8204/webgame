@@ -22,12 +22,18 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      body.gameType !== 'chess' &&
-      body.gameType !== 'xiangqi' &&
-      body.gameType !== 'quickchess' &&
-      body.gameType !== 'anmay'
-    ) {
+    const validRoomGames = new Set([
+      'chess',
+      'xiangqi',
+      'quickchess',
+      'anmay',
+      'shogi',
+      'baucua',
+      'caro',
+      'checkers',
+      'oanquan',
+    ]);
+    if (!body.gameType || !validRoomGames.has(body.gameType)) {
       return NextResponse.json(
         { error: 'Loại game không hợp lệ.' },
         { status: 400 }

@@ -36,6 +36,14 @@ const UserSchema = new Schema<UserDocument>(
       tienlen: { type: Number, default: 0 },
       quickchess: { type: Number, default: 0 },
       anmay: { type: Number, default: 0 },
+      shogi: { type: Number, default: 0 },
+      minesweeper: { type: Number, default: 0 },
+      sudoku: { type: Number, default: 0 },
+      nonogram: { type: Number, default: 0 },
+      baucua: { type: Number, default: 0 },
+      caro: { type: Number, default: 0 },
+      checkers: { type: Number, default: 0 },
+      oanquan: { type: Number, default: 0 },
     },
   },
   { timestamps: true }
@@ -100,6 +108,14 @@ export function toPublicUser(user: StoredUser): PublicUser {
       tienlen: user.scores?.tienlen ?? 0,
       quickchess: user.scores?.quickchess ?? 0,
       anmay: user.scores?.anmay ?? 0,
+      shogi: user.scores?.shogi ?? 0,
+      minesweeper: user.scores?.minesweeper ?? 0,
+      sudoku: user.scores?.sudoku ?? 0,
+      nonogram: user.scores?.nonogram ?? 0,
+      baucua: user.scores?.baucua ?? 0,
+      caro: user.scores?.caro ?? 0,
+      checkers: user.scores?.checkers ?? 0,
+      oanquan: user.scores?.oanquan ?? 0,
     },
   };
 }
@@ -126,6 +142,14 @@ export async function findUserByUsername(
         tienlen: 0,
         quickchess: 0,
         anmay: 0,
+        shogi: 0,
+        minesweeper: 0,
+        sudoku: 0,
+        nonogram: 0,
+        baucua: 0,
+        caro: 0,
+        checkers: 0,
+        oanquan: 0,
       },
     };
   }
@@ -153,6 +177,14 @@ export async function findUserById(id: string): Promise<StoredUser | null> {
         tienlen: 0,
         quickchess: 0,
         anmay: 0,
+        shogi: 0,
+        minesweeper: 0,
+        sudoku: 0,
+        nonogram: 0,
+        baucua: 0,
+        caro: 0,
+        checkers: 0,
+        oanquan: 0,
       },
     };
   }
@@ -175,6 +207,14 @@ export async function createUser(
     tienlen: 0,
     quickchess: 0,
     anmay: 0,
+    shogi: 0,
+    minesweeper: 0,
+    sudoku: 0,
+    nonogram: 0,
+    baucua: 0,
+    caro: 0,
+    checkers: 0,
+    oanquan: 0,
   };
 
   if (isMongoConfigured()) {
@@ -229,6 +269,14 @@ export async function updateUserHighScore(
       tienlen: doc.scores.tienlen ?? 0,
       quickchess: doc.scores.quickchess ?? 0,
       anmay: doc.scores.anmay ?? 0,
+      shogi: doc.scores.shogi ?? 0,
+      minesweeper: doc.scores.minesweeper ?? 0,
+      sudoku: doc.scores.sudoku ?? 0,
+      nonogram: doc.scores.nonogram ?? 0,
+      baucua: doc.scores.baucua ?? 0,
+      caro: doc.scores.caro ?? 0,
+      checkers: doc.scores.checkers ?? 0,
+      oanquan: doc.scores.oanquan ?? 0,
     };
   }
 

@@ -10,6 +10,14 @@ import XiangqiGame from '@/components/XiangqiGame';
 import TienLenGame from '@/components/TienLenGame';
 import QuickChessGame from '@/components/QuickChessGame';
 import AnMayGame from '@/components/AnMayGame';
+import ShogiGame from '@/components/ShogiGame';
+import MinesweeperGame from '@/components/MinesweeperGame';
+import SudokuGame from '@/components/SudokuGame';
+import NonogramGame from '@/components/NonogramGame';
+import BauCuaGame from '@/components/BauCuaGame';
+import CaroGame from '@/components/CaroGame';
+import CheckersGame from '@/components/CheckersGame';
+import OAnQuanGame from '@/components/OAnQuanGame';
 import {
   GAME_CATALOG,
   type GameId,
@@ -79,15 +87,13 @@ export default function Home() {
     }
   }, []);
 
+  const isPhaserGame =
+    selectedGame === 'snake' ||
+    selectedGame === 'flappy' ||
+    selectedGame === 'dino';
+
   useEffect(() => {
-    if (
-      !selectedGame ||
-      selectedGame === 'chess' ||
-      selectedGame === 'xiangqi' ||
-      selectedGame === 'tienlen' ||
-      selectedGame === 'quickchess' ||
-      selectedGame === 'anmay'
-    ) {
+    if (!selectedGame || !isPhaserGame) {
       return;
     }
 
@@ -172,11 +178,9 @@ export default function Home() {
   const currentGameMeta = GAME_CATALOG.find((g) => g.id === selectedGame)!;
   const bestScore = Math.max(user.scores[selectedGame] ?? 0, score);
   const isCustomReactGame =
-    selectedGame === 'chess' ||
-    selectedGame === 'xiangqi' ||
-    selectedGame === 'tienlen' ||
-    selectedGame === 'quickchess' ||
-    selectedGame === 'anmay';
+    selectedGame !== 'snake' &&
+    selectedGame !== 'flappy' &&
+    selectedGame !== 'dino';
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 p-4 text-slate-100">
@@ -266,6 +270,65 @@ export default function Home() {
           currentScore={score}
           onScoreChange={setScore}
           onGameFinished={(finalScore) => void saveScore('anmay', finalScore)}
+        />
+      ) : selectedGame === 'shogi' ? (
+        <ShogiGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('shogi', finalScore)}
+        />
+      ) : selectedGame === 'minesweeper' ? (
+        <MinesweeperGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('minesweeper', finalScore)
+          }
+        />
+      ) : selectedGame === 'sudoku' ? (
+        <SudokuGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('sudoku', finalScore)}
+        />
+      ) : selectedGame === 'nonogram' ? (
+        <NonogramGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('nonogram', finalScore)
+          }
+        />
+      ) : selectedGame === 'baucua' ? (
+        <BauCuaGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('baucua', finalScore)}
+        />
+      ) : selectedGame === 'caro' ? (
+        <CaroGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('caro', finalScore)}
+        />
+      ) : selectedGame === 'checkers' ? (
+        <CheckersGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('checkers', finalScore)
+          }
+        />
+      ) : selectedGame === 'oanquan' ? (
+        <OAnQuanGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('oanquan', finalScore)}
         />
       ) : (
         <>

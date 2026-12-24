@@ -128,8 +128,29 @@ export default function RoomPanel({
       ? 'Đỏ'
       : gameType === 'anmay'
         ? 'Phe K♥'
-        : 'Trắng';
-  const secondaryLabel = gameType === 'anmay' ? 'Phe A♠' : 'Đen';
+        : gameType === 'caro'
+          ? 'X'
+          : gameType === 'checkers'
+            ? 'Đỏ'
+            : gameType === 'shogi'
+              ? 'Sente (Dưới)'
+              : gameType === 'oanquan'
+                ? 'Người 1'
+                : gameType === 'baucua'
+                  ? 'Chủ phòng'
+                  : 'Trắng';
+  const secondaryLabel =
+    gameType === 'anmay'
+      ? 'Phe A♠'
+      : gameType === 'caro'
+        ? 'O'
+        : gameType === 'shogi'
+          ? 'Gote (Trên)'
+          : gameType === 'oanquan'
+            ? 'Người 2'
+            : gameType === 'baucua'
+              ? 'Khách'
+              : 'Đen';
   const hostSideLabel =
     room.hostColor === 'primary' ? primaryLabel : secondaryLabel;
   const guestSideLabel =

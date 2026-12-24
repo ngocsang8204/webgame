@@ -3,7 +3,16 @@ import path from 'node:path';
 import mongoose, { Schema, type Model } from 'mongoose';
 import { isMongoConfigured } from '@/lib/db';
 
-export type RoomGameType = 'chess' | 'xiangqi' | 'quickchess' | 'anmay';
+export type RoomGameType =
+  | 'chess'
+  | 'xiangqi'
+  | 'quickchess'
+  | 'anmay'
+  | 'shogi'
+  | 'baucua'
+  | 'caro'
+  | 'checkers'
+  | 'oanquan';
 export type RoomStatus = 'waiting' | 'playing' | 'finished';
 export type RoomWinner = 'host' | 'guest' | 'draw' | null;
 export type HostColorSide = 'primary' | 'secondary';
@@ -44,7 +53,17 @@ const RoomSchema = new Schema<RoomDocument>(
     gameType: {
       type: String,
       required: true,
-      enum: ['chess', 'xiangqi', 'quickchess', 'anmay'],
+      enum: [
+        'chess',
+        'xiangqi',
+        'quickchess',
+        'anmay',
+        'shogi',
+        'baucua',
+        'caro',
+        'checkers',
+        'oanquan',
+      ],
     },
     hostId: { type: String, required: true },
     hostUsername: { type: String, required: true },
