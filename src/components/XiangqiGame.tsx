@@ -10,6 +10,7 @@ import {
   findBestXiangqiMove,
   getLegalMoves,
   getLegalMovesForSquare,
+  hasXiangqiAttackingPieces,
   isKingInCheck,
   PIECE_LABELS,
   type XiangqiBoard,
@@ -164,25 +165,34 @@ export default function XiangqiGame({
       if (nextLegal.length === 0) {
         setIsGameOver(true);
         const winner: XiangqiColor = nextTurn === 'r' ? 'b' : 'r';
+        const reason = isKingInCheck(nextBoard, nextTurn)
+          ? 'Chiếu bí'
+          : 'Hết nước đi (Khốn tử)';
 
         if (mode === '1p') {
           if (winner === 'r') {
             const reward = DIFFICULTIES[diff].winPoints;
             const nextScore = scoreBefore + reward;
-            setStatusMessage(`Chiếu bí! Bạn đã thắng (+${reward} điểm)`);
+            setStatusMessage(`${reason}! Bạn đã thắng (+${reward} điểm)`);
             onScoreChange(nextScore);
             onGameFinished(nextScore);
           } else {
-            setStatusMessage('Chiếu bí! Máy đã thắng.');
+            setStatusMessage(`${reason}! Máy đã thắng.`);
             onGameFinished(scoreBefore);
           }
         } else {
           setStatusMessage(
             winner === 'r'
-              ? 'Chiếu bí! Quân Đỏ thắng!'
-              : 'Chiếu bí! Quân Đen thắng!'
+              ? `${reason}! Quân Đỏ thắng!`
+              : `${reason}! Quân Đen thắng!`
           );
         }
+        return true;
+      }
+
+      if (!hasXiangqiAttackingPieces(nextBoard)) {
+        setIsGameOver(true);
+        setStatusMessage('Hòa cờ (không đủ quân chiếu bí)!');
         return true;
       }
 
@@ -251,7 +261,11 @@ export default function XiangqiGame({
     if (gameMode === 'online') {
       if (!room || room.status !== 'playing') return;
       const myRole = room.hostId === currentUserId ? 'host' : 'guest';
-      const myColor: XiangqiColor = myRole === 'host' ? 'r' : 'b';
+      const myColor: XiangqiColor =
+        (myRole === 'host' && room.hostColor === 'primary') ||
+        (myRole === 'guest' && room.hostColor === 'secondary')
+          ? 'r'
+          : 'b';
       if (room.turn !== myRole || turn !== myColor) return;
     }
 
@@ -281,6 +295,9 @@ export default function XiangqiGame({
             const nextScore = currentScore + 30;
             onScoreChange(nextScore);
             onGameFinished(nextScore);
+          } else if (!hasXiangqiAttackingPieces(nextBoard)) {
+            nextStatus = 'finished';
+            winner = 'draw';
           }
 
           setIsSyncingMove(true);
@@ -402,7 +419,10 @@ export default function XiangqiGame({
   };
 
   const isFlipped =
-    gameMode === 'online' && room !== null && room.guestId === currentUserId;
+    gameMode === 'online' &&
+    room !== null &&
+    ((room.hostId === currentUserId && room.hostColor === 'secondary') ||
+      (room.guestId === currentUserId && room.hostColor === 'primary'));
 
   return (
     <div className="flex w-full max-w-[800px] flex-col items-center gap-3">
@@ -503,13 +523,8 @@ export default function XiangqiGame({
       )}
 
       {/* Status Banner */}
-      <div
-        className={`w-full rounded-xl border px-4 py-2 text-center text-sm font-medium ${isGameOver
-          ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-          : 'border-slate-800 bg-slate-900/70 text-slate-200'
-          }`}
-      >
-        {statusMessage}
+      <div className="w-full rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2 text-center text-sm font-medium text-slate-200">
+        {isGameOver ? 'Trận đấu đã kết thúc' : statusMessage}
       </div>
 
       {/* Xiangqi Board */}
@@ -691,6 +706,24 @@ export default function XiangqiGame({
             )}
           </div>
         </div>
+
+        {/* Game Over Overlay on Board */}
+        {isGameOver && (
+          <div className="absolute inset-0 z-30 flex items-center justify-center rounded-xl bg-slate-950/75 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-xs rounded-2xl border border-amber-500/40 bg-slate-900/95 p-6 text-center shadow-2xl">
+              <p className="text-lg font-bold text-amber-300">
+                {statusMessage}
+              </p>
+              <button
+                type="button"
+                onClick={() => void resetGame()}
+                className="mt-4 cursor-pointer rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
+              >
+                Chơi ván mới
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

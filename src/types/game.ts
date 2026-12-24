@@ -1,4 +1,12 @@
-export type GameId = 'snake' | 'flappy' | 'dino' | 'chess' | 'xiangqi';
+export type GameId =
+  | 'snake'
+  | 'flappy'
+  | 'dino'
+  | 'chess'
+  | 'xiangqi'
+  | 'tienlen'
+  | 'quickchess'
+  | 'anmay';
 
 export interface UserScores {
   snake: number;
@@ -6,6 +14,9 @@ export interface UserScores {
   dino: number;
   chess: number;
   xiangqi: number;
+  tienlen: number;
+  quickchess: number;
+  anmay: number;
 }
 
 export interface PublicUser {
@@ -74,5 +85,35 @@ export const GAME_CATALOG: GameMetadata[] = [
     controls: 'Chạm hoặc Click chọn quân cờ và điểm muốn đi',
     badge: '🏮',
     accentColor: 'from-rose-500/20 to-orange-500/10 border-rose-500/40',
+  },
+  {
+    id: 'tienlen',
+    title: 'Tiến Lên (4 người)',
+    subtitle: 'Game Bài 52 Lá',
+    description:
+      'Đánh bài Tiến Lên Miền Nam với 3 đối thủ máy. Đánh hết 13 lá trên tay trước để chiến thắng!',
+    controls: 'Chọn bài trên tay rồi bấm Đánh hoặc Bỏ lượt',
+    badge: '🃏',
+    accentColor: 'from-amber-500/20 to-rose-500/10 border-amber-500/40',
+  },
+  {
+    id: 'quickchess',
+    title: 'Cờ Nhanh 5×6',
+    subtitle: 'Draft & Chiến Thuật',
+    description:
+      'Roll 8 quân ngẫu nhiên, chọn tối đa 5 quân (≤15đ) trong 45s, xếp đội hình 30s và giao chiến trên bàn 5×6!',
+    controls: 'Chọn quân, đặt lên 2 hàng phe mình rồi đấu cờ',
+    badge: '⚡',
+    accentColor: 'from-cyan-500/20 to-blue-500/10 border-cyan-500/40',
+  },
+  {
+    id: 'anmay',
+    title: 'Bài Ăn Mày',
+    subtitle: 'Đấu Trí 10 Lá',
+    description:
+      'Bộ 6 lá (4×10♦, 1×K♥, 1×A♠). Chia 3 lá mỗi bên, vòng khắc chế K > 10 > A > K. Luân phiên đổi phe K/A sau mỗi ván!',
+    controls: 'Chọn 1 lá úp xuống trong 10 giây mỗi lượt',
+    badge: '🎭',
+    accentColor: 'from-fuchsia-500/20 to-amber-500/10 border-fuchsia-500/40',
   },
 ];

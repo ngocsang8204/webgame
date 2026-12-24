@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
-import { Chess } from 'chess.js';
 import { getSessionUser } from '@/lib/auth';
 import { findRoomByCode, updateRoomState } from '@/lib/rooms';
-import { createInitialBoard } from '@/lib/xiangqi';
+import { buildInitialRoomState } from '@/lib/roomInitialState';
 
 export async function POST(
   _request: Request,
@@ -30,21 +29,21 @@ export async function POST(
       );
     }
 
-    const initialState =
-      room.gameType === 'chess'
-        ? JSON.stringify({ fen: new Chess().fen(), lastMove: null })
-        : JSON.stringify({
-            board: createInitialBoard(),
-            turn: 'r',
-            lastMove: null,
-          });
+    // Swap player colors after each match!
+    const nextHostColor =
+      room.hostColor === 'primary' ? 'secondary' : 'primary';
+    const nextFirstTurn: 'host' | 'guest' =
+      nextHostColor === 'primary' ? 'host' : 'guest';
+
+    const initialState = buildInitialRoomState(room.gameType);
 
     const updated = await updateRoomState({
       code: room.code,
       state: initialState,
-      turn: 'host',
+      turn: nextFirstTurn,
       status: room.guestId ? 'playing' : 'waiting',
       winner: null,
+      hostColor: nextHostColor,
     });
 
     return NextResponse.json({ room: updated });

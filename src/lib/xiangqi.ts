@@ -362,6 +362,21 @@ export function getLegalMovesForSquare(
   });
 }
 
+export function hasXiangqiAttackingPieces(board: XiangqiBoard): boolean {
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 9; c++) {
+      const p = board[r][c];
+      if (
+        p &&
+        (p.type === 'r' || p.type === 'h' || p.type === 'c' || p.type === 'p')
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function evaluateBoard(board: XiangqiBoard, perspective: XiangqiColor): number {
   let score = 0;
 

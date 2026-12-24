@@ -123,8 +123,17 @@ export default function RoomPanel({
   }
 
   const isHost = room.hostId === currentUserId;
-  const hostSideLabel = gameType === 'chess' ? 'Trắng' : 'Đỏ';
-  const guestSideLabel = 'Đen';
+  const primaryLabel =
+    gameType === 'xiangqi'
+      ? 'Đỏ'
+      : gameType === 'anmay'
+        ? 'Phe K♥'
+        : 'Trắng';
+  const secondaryLabel = gameType === 'anmay' ? 'Phe A♠' : 'Đen';
+  const hostSideLabel =
+    room.hostColor === 'primary' ? primaryLabel : secondaryLabel;
+  const guestSideLabel =
+    room.hostColor === 'primary' ? secondaryLabel : primaryLabel;
 
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-slate-900/90 px-4 py-3">

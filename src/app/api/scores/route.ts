@@ -3,7 +3,16 @@ import { getSessionUser } from '@/lib/auth';
 import { updateUserHighScore } from '@/lib/db';
 import type { GameId } from '@/types/game';
 
-const VALID_GAMES: GameId[] = ['snake', 'flappy', 'dino', 'chess', 'xiangqi'];
+const VALID_GAMES: GameId[] = [
+  'snake',
+  'flappy',
+  'dino',
+  'chess',
+  'xiangqi',
+  'tienlen',
+  'quickchess',
+  'anmay',
+];
 
 export async function POST(request: Request) {
   try {

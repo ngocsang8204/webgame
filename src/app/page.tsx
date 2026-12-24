@@ -7,6 +7,9 @@ import GameGrid from '@/components/GameGrid';
 import MobileControls from '@/components/MobileControls';
 import ChessGame from '@/components/ChessGame';
 import XiangqiGame from '@/components/XiangqiGame';
+import TienLenGame from '@/components/TienLenGame';
+import QuickChessGame from '@/components/QuickChessGame';
+import AnMayGame from '@/components/AnMayGame';
 import {
   GAME_CATALOG,
   type GameId,
@@ -77,7 +80,14 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!selectedGame || selectedGame === 'chess' || selectedGame === 'xiangqi') {
+    if (
+      !selectedGame ||
+      selectedGame === 'chess' ||
+      selectedGame === 'xiangqi' ||
+      selectedGame === 'tienlen' ||
+      selectedGame === 'quickchess' ||
+      selectedGame === 'anmay'
+    ) {
       return;
     }
 
@@ -161,8 +171,12 @@ export default function Home() {
 
   const currentGameMeta = GAME_CATALOG.find((g) => g.id === selectedGame)!;
   const bestScore = Math.max(user.scores[selectedGame] ?? 0, score);
-  const isBoardGame =
-    selectedGame === 'chess' || selectedGame === 'xiangqi';
+  const isCustomReactGame =
+    selectedGame === 'chess' ||
+    selectedGame === 'xiangqi' ||
+    selectedGame === 'tienlen' ||
+    selectedGame === 'quickchess' ||
+    selectedGame === 'anmay';
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 p-4 text-slate-100">
@@ -205,7 +219,7 @@ export default function Home() {
             </span>
           </div>
 
-          {!isBoardGame && (
+          {!isCustomReactGame && (
             <button
               type="button"
               onClick={handleReset}
@@ -230,6 +244,28 @@ export default function Home() {
           currentScore={score}
           onScoreChange={setScore}
           onGameFinished={(finalScore) => void saveScore('xiangqi', finalScore)}
+        />
+      ) : selectedGame === 'tienlen' ? (
+        <TienLenGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('tienlen', finalScore)}
+        />
+      ) : selectedGame === 'quickchess' ? (
+        <QuickChessGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('quickchess', finalScore)
+          }
+        />
+      ) : selectedGame === 'anmay' ? (
+        <AnMayGame
+          currentUserId={user.id}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('anmay', finalScore)}
         />
       ) : (
         <>

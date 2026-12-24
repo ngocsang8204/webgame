@@ -173,7 +173,11 @@ export default function ChessGame({
 
       if (chess.isDraw() || chess.isStalemate()) {
         setIsGameOver(true);
-        setStatusMessage('Hòa cờ!');
+        setStatusMessage(
+          chess.isStalemate()
+            ? 'Hòa cờ (Stalemate - hết nước đi)!'
+            : 'Hòa cờ!'
+        );
         if (mode === '1p') {
           onGameFinished(scoreBeforeGame);
         }
@@ -376,7 +380,11 @@ export default function ChessGame({
     if (gameMode === 'online') {
       if (!room || room.status !== 'playing') return;
       const myRole = room.hostId === currentUserId ? 'host' : 'guest';
-      const myColor = myRole === 'host' ? 'w' : 'b';
+      const myColor: 'w' | 'b' =
+        (myRole === 'host' && room.hostColor === 'primary') ||
+        (myRole === 'guest' && room.hostColor === 'secondary')
+          ? 'w'
+          : 'b';
       if (room.turn !== myRole || activeTurn !== myColor) return;
     }
 
@@ -478,7 +486,10 @@ export default function ChessGame({
   const boardView = new Chess(fen).board();
   const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
   const isFlipped =
-    gameMode === 'online' && room !== null && room.guestId === currentUserId;
+    gameMode === 'online' &&
+    room !== null &&
+    ((room.hostId === currentUserId && room.hostColor === 'secondary') ||
+      (room.guestId === currentUserId && room.hostColor === 'primary'));
 
   return (
     <div className="flex w-full max-w-[800px] flex-col items-center gap-4">
@@ -572,13 +583,8 @@ export default function ChessGame({
       )}
 
       {/* Status Banner */}
-      <div
-        className={`w-full rounded-xl border px-4 py-2.5 text-center text-sm font-medium ${isGameOver
-          ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-          : 'border-slate-800 bg-slate-900/70 text-slate-200'
-          }`}
-      >
-        {statusMessage}
+      <div className="w-full rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 text-center text-sm font-medium text-slate-200">
+        {isGameOver ? 'Trận đấu đã kết thúc' : statusMessage}
       </div>
 
       {/* Chess Board */}
@@ -634,6 +640,24 @@ export default function ChessGame({
             })
           )}
         </div>
+
+        {/* Game Over Overlay on Board */}
+        {isGameOver && (
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-xs rounded-2xl border border-amber-500/40 bg-slate-900/95 p-6 text-center shadow-2xl">
+              <p className="text-lg font-bold text-amber-300">
+                {statusMessage}
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleNewGame()}
+                className="mt-4 cursor-pointer rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400"
+              >
+                Chơi ván mới
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Pawn Promotion Modal */}
         {pendingPromotion && (

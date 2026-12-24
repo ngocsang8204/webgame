@@ -3,9 +3,10 @@ import path from 'node:path';
 import mongoose, { Schema, type Model } from 'mongoose';
 import { isMongoConfigured } from '@/lib/db';
 
-export type RoomGameType = 'chess' | 'xiangqi';
+export type RoomGameType = 'chess' | 'xiangqi' | 'quickchess' | 'anmay';
 export type RoomStatus = 'waiting' | 'playing' | 'finished';
 export type RoomWinner = 'host' | 'guest' | 'draw' | null;
+export type HostColorSide = 'primary' | 'secondary';
 
 export interface GameRoom {
   code: string;
@@ -14,6 +15,7 @@ export interface GameRoom {
   hostUsername: string;
   guestId: string | null;
   guestUsername: string | null;
+  hostColor: HostColorSide;
   state: string;
   turn: 'host' | 'guest';
   status: RoomStatus;
@@ -28,6 +30,7 @@ interface RoomDocument extends mongoose.Document {
   hostUsername: string;
   guestId: string | null;
   guestUsername: string | null;
+  hostColor: HostColorSide;
   state: string;
   turn: 'host' | 'guest';
   status: RoomStatus;
@@ -38,11 +41,20 @@ interface RoomDocument extends mongoose.Document {
 const RoomSchema = new Schema<RoomDocument>(
   {
     code: { type: String, required: true, unique: true, index: true },
-    gameType: { type: String, required: true, enum: ['chess', 'xiangqi'] },
+    gameType: {
+      type: String,
+      required: true,
+      enum: ['chess', 'xiangqi', 'quickchess', 'anmay'],
+    },
     hostId: { type: String, required: true },
     hostUsername: { type: String, required: true },
     guestId: { type: String, default: null },
     guestUsername: { type: String, default: null },
+    hostColor: {
+      type: String,
+      default: 'primary',
+      enum: ['primary', 'secondary'],
+    },
     state: { type: String, required: true },
     turn: { type: String, default: 'host', enum: ['host', 'guest'] },
     status: {
@@ -103,6 +115,7 @@ function toRoom(doc: RoomDocument): GameRoom {
     hostUsername: doc.hostUsername,
     guestId: doc.guestId ?? null,
     guestUsername: doc.guestUsername ?? null,
+    hostColor: doc.hostColor ?? 'primary',
     state: doc.state,
     turn: doc.turn,
     status: doc.status,
@@ -146,6 +159,7 @@ export async function createRoom(params: {
         hostUsername: params.hostUsername,
         guestId: null,
         guestUsername: null,
+        hostColor: 'primary',
         state: params.initialState,
         turn: 'host',
         status: 'waiting',
@@ -162,6 +176,7 @@ export async function createRoom(params: {
       hostUsername: params.hostUsername,
       guestId: null,
       guestUsername: null,
+      hostColor: 'primary',
       state: params.initialState,
       turn: 'host',
       status: 'waiting',
@@ -244,17 +259,22 @@ export async function updateRoomState(params: {
   turn: 'host' | 'guest';
   status: RoomStatus;
   winner: RoomWinner;
+  hostColor?: HostColorSide;
 }): Promise<GameRoom | null> {
   if (isMongoConfigured()) {
     await ensureMongo();
+    const updateFields: Record<string, unknown> = {
+      state: params.state,
+      turn: params.turn,
+      status: params.status,
+      winner: params.winner,
+    };
+    if (params.hostColor) {
+      updateFields.hostColor = params.hostColor;
+    }
     const doc = await RoomModel.findOneAndUpdate(
       { code: params.code },
-      {
-        state: params.state,
-        turn: params.turn,
-        status: params.status,
-        winner: params.winner,
-      },
+      updateFields,
       { new: true }
     );
     return doc ? toRoom(doc) : null;
@@ -270,6 +290,7 @@ export async function updateRoomState(params: {
     turn: params.turn,
     status: params.status,
     winner: params.winner,
+    hostColor: params.hostColor ?? rooms[idx].hostColor ?? 'primary',
     updatedAt: new Date().toISOString(),
   };
   await writeLocalRooms(rooms);

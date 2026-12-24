@@ -22,7 +22,12 @@ export async function POST(request: Request) {
       );
     }
 
-    if (body.gameType !== 'chess' && body.gameType !== 'xiangqi') {
+    if (
+      body.gameType !== 'chess' &&
+      body.gameType !== 'xiangqi' &&
+      body.gameType !== 'quickchess' &&
+      body.gameType !== 'anmay'
+    ) {
       return NextResponse.json(
         { error: 'Loại game không hợp lệ.' },
         { status: 400 }

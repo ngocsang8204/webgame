@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
-import { Chess } from 'chess.js';
 import { getSessionUser } from '@/lib/auth';
 import { createRoom, type RoomGameType } from '@/lib/rooms';
-import { createInitialBoard } from '@/lib/xiangqi';
+import { buildInitialRoomState } from '@/lib/roomInitialState';
 
 export async function POST(request: Request) {
   try {
@@ -12,7 +11,12 @@ export async function POST(request: Request) {
     }
 
     const body = (await request.json()) as { gameType?: string };
-    if (body.gameType !== 'chess' && body.gameType !== 'xiangqi') {
+    if (
+      body.gameType !== 'chess' &&
+      body.gameType !== 'xiangqi' &&
+      body.gameType !== 'quickchess' &&
+      body.gameType !== 'anmay'
+    ) {
       return NextResponse.json(
         { error: 'Loại game không hợp lệ.' },
         { status: 400 }
@@ -20,14 +24,7 @@ export async function POST(request: Request) {
     }
 
     const gameType = body.gameType as RoomGameType;
-    const initialState =
-      gameType === 'chess'
-        ? JSON.stringify({ fen: new Chess().fen(), lastMove: null })
-        : JSON.stringify({
-            board: createInitialBoard(),
-            turn: 'r',
-            lastMove: null,
-          });
+    const initialState = buildInitialRoomState(gameType);
 
     const room = await createRoom({
       gameType,
