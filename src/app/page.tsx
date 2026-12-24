@@ -18,6 +18,8 @@ import BauCuaGame from '@/components/BauCuaGame';
 import CaroGame from '@/components/CaroGame';
 import CheckersGame from '@/components/CheckersGame';
 import OAnQuanGame from '@/components/OAnQuanGame';
+import DoraemonPetGame from '@/components/DoraemonPetGame';
+import TamagotchiGame from '@/components/TamagotchiGame';
 import {
   GAME_CATALOG,
   type GameId,
@@ -329,6 +331,22 @@ export default function Home() {
           currentScore={score}
           onScoreChange={setScore}
           onGameFinished={(finalScore) => void saveScore('oanquan', finalScore)}
+        />
+      ) : selectedGame === 'doraemon' ? (
+        <DoraemonPetGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('doraemon', finalScore)
+          }
+        />
+      ) : selectedGame === 'tamagotchi' ? (
+        <TamagotchiGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('tamagotchi', finalScore)
+          }
         />
       ) : (
         <>

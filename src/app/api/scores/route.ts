@@ -20,6 +20,8 @@ const VALID_GAMES: GameId[] = [
   'caro',
   'checkers',
   'oanquan',
+  'doraemon',
+  'tamagotchi',
 ];
 
 export async function POST(request: Request) {

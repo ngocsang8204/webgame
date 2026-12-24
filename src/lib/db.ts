@@ -44,6 +44,8 @@ const UserSchema = new Schema<UserDocument>(
       caro: { type: Number, default: 0 },
       checkers: { type: Number, default: 0 },
       oanquan: { type: Number, default: 0 },
+      doraemon: { type: Number, default: 0 },
+      tamagotchi: { type: Number, default: 0 },
     },
   },
   { timestamps: true }
@@ -116,6 +118,8 @@ export function toPublicUser(user: StoredUser): PublicUser {
       caro: user.scores?.caro ?? 0,
       checkers: user.scores?.checkers ?? 0,
       oanquan: user.scores?.oanquan ?? 0,
+      doraemon: user.scores?.doraemon ?? 0,
+      tamagotchi: user.scores?.tamagotchi ?? 0,
     },
   };
 }
@@ -150,6 +154,8 @@ export async function findUserByUsername(
         caro: 0,
         checkers: 0,
         oanquan: 0,
+        doraemon: 0,
+        tamagotchi: 0,
       },
     };
   }
@@ -185,6 +191,8 @@ export async function findUserById(id: string): Promise<StoredUser | null> {
         caro: 0,
         checkers: 0,
         oanquan: 0,
+        doraemon: 0,
+        tamagotchi: 0,
       },
     };
   }
@@ -215,6 +223,8 @@ export async function createUser(
     caro: 0,
     checkers: 0,
     oanquan: 0,
+    doraemon: 0,
+    tamagotchi: 0,
   };
 
   if (isMongoConfigured()) {
@@ -277,6 +287,8 @@ export async function updateUserHighScore(
       caro: doc.scores.caro ?? 0,
       checkers: doc.scores.checkers ?? 0,
       oanquan: doc.scores.oanquan ?? 0,
+      doraemon: doc.scores.doraemon ?? 0,
+      tamagotchi: doc.scores.tamagotchi ?? 0,
     };
   }
 

@@ -14,7 +14,9 @@ export type GameId =
   | 'baucua'
   | 'caro'
   | 'checkers'
-  | 'oanquan';
+  | 'oanquan'
+  | 'doraemon'
+  | 'tamagotchi';
 
 export interface UserScores {
   snake: number;
@@ -33,6 +35,8 @@ export interface UserScores {
   caro: number;
   checkers: number;
   oanquan: number;
+  doraemon: number;
+  tamagotchi: number;
 }
 
 export interface PublicUser {
@@ -211,5 +215,25 @@ export const GAME_CATALOG: GameMetadata[] = [
     controls: 'Chọn 1 ô dân bên mình và chọn hướng rải (Trái / Phải)',
     badge: '🪨',
     accentColor: 'from-lime-500/20 to-emerald-500/10 border-lime-500/40',
+  },
+  {
+    id: 'doraemon',
+    title: 'Nuôi Doraemon',
+    subtitle: 'Thú Cưng Tương Tác',
+    description:
+      'Chăm sóc Doraemon tại phòng nhà Nobita: cho ăn bánh rán Dorayaki, chạm vào để xem phản ứng và nhấc bổng lên!',
+    controls: 'Chạm để trêu, kéo để nhấc lên, bấm nút cho ăn bánh rán',
+    badge: '🔔',
+    accentColor: 'from-sky-400/25 to-blue-500/10 border-sky-400/40',
+  },
+  {
+    id: 'tamagotchi',
+    title: 'Thú Ảo Pixel',
+    subtitle: 'Máy Chơi Game 1997',
+    description:
+      'Máy nuôi thú ảo màn hình LCD hoài cổ: cho ăn, vui chơi, dọn dẹp, tắt đèn ngủ và tiến hóa qua 3 cấp!',
+    controls: 'Dùng nút A / B / C hoặc chạm trực tiếp trên màn hình LCD',
+    badge: '👾',
+    accentColor: 'from-lime-500/20 to-amber-500/10 border-lime-500/40',
   },
 ];
