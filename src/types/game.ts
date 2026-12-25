@@ -16,7 +16,16 @@ export type GameId =
   | 'checkers'
   | 'oanquan'
   | 'doraemon'
-  | 'tamagotchi';
+  | 'tamagotchi'
+  | 'dungeon'
+  | 'chess_extinction'
+  | 'chess_atomic'
+  | 'chess_3check'
+  | 'chess_setup'
+  | 'coganh'
+  | 'cangua'
+  | 'snakes_ladders'
+  | 'battleship';
 
 export interface UserScores {
   snake: number;
@@ -37,6 +46,15 @@ export interface UserScores {
   oanquan: number;
   doraemon: number;
   tamagotchi: number;
+  dungeon: number;
+  chess_extinction: number;
+  chess_atomic: number;
+  chess_3check: number;
+  chess_setup: number;
+  coganh: number;
+  cangua: number;
+  snakes_ladders: number;
+  battleship: number;
 }
 
 export interface PublicUser {
@@ -235,5 +253,95 @@ export const GAME_CATALOG: GameMetadata[] = [
     controls: 'Dùng nút A / B / C hoặc chạm trực tiếp trên màn hình LCD',
     badge: '👾',
     accentColor: 'from-lime-500/20 to-amber-500/10 border-lime-500/40',
+  },
+  {
+    id: 'dungeon',
+    title: 'Hầm Ngục 10 Tầng',
+    subtitle: 'Roguelike Pixel',
+    description:
+      'Chọn 1 trong 4 Hero, vượt qua 10 tầng bản đồ tự động sinh, tiêu diệt quái và tìm cầu thang thoát hiểm!',
+    controls: 'WASD / Phím mũi tên + Space (Xoay ngang trên điện thoại)',
+    badge: '⚔️',
+    accentColor: 'from-orange-500/20 to-red-500/10 border-orange-500/40',
+  },
+  {
+    id: 'chess_extinction',
+    title: 'Cờ Vua Ăn Hết Quân',
+    subtitle: 'Biến Thể Cờ Vua',
+    description:
+      'Cách đi như cờ vua nhưng không có luật chiếu: phải ăn sạch toàn bộ quân đối phương (kể cả Vua) mới thắng!',
+    controls: 'Chạm hoặc Click chọn quân và ô muốn đi',
+    badge: '👑',
+    accentColor: 'from-violet-500/20 to-purple-500/10 border-violet-500/40',
+  },
+  {
+    id: 'chess_atomic',
+    title: 'Cờ Vua Nổ (3×3)',
+    subtitle: 'Biến Thể Cờ Vua',
+    description:
+      'Khi ăn một quân (khác Vua), vụ nổ lan rộng 8 ô xung quanh thành vùng 9 ô, tiêu diệt mọi quân trong phạm vi!',
+    controls: 'Chạm hoặc Click chọn quân và ô muốn đi',
+    badge: '💥',
+    accentColor: 'from-rose-500/20 to-orange-500/10 border-rose-500/40',
+  },
+  {
+    id: 'chess_3check',
+    title: 'Cờ Vua 3 Chiếu',
+    subtitle: 'Biến Thể Cờ Vua',
+    description:
+      'Luật như cờ vua bình thường, nhưng bên nào bị chiếu tướng đủ 3 lần sẽ bị xử thua ngay!',
+    controls: 'Chạm hoặc Click chọn quân và ô muốn đi',
+    badge: '⚡',
+    accentColor: 'from-amber-500/20 to-yellow-500/10 border-amber-500/40',
+  },
+  {
+    id: 'chess_setup',
+    title: 'Cờ Vua Xếp Hàng Cuối',
+    subtitle: 'Biến Thể Cờ Vua',
+    description:
+      'Trước khi đánh, bạn được tự do hoán đổi vị trí các quân ở hàng cuối của mình để tạo đội hình bất ngờ!',
+    controls: 'Bấm 2 quân ở hàng cuối để đổi chỗ, xong bấm Sẵn sàng',
+    badge: '♟️',
+    accentColor: 'from-sky-500/20 to-indigo-500/10 border-sky-500/40',
+  },
+  {
+    id: 'coganh',
+    title: 'Cờ Gánh',
+    subtitle: 'Dân Gian Việt Nam',
+    description:
+      'Bàn cờ 5×5 truyền thống: đi vào giữa 2 quân địch để Gánh hoặc Vây kín khiến quân địch đổi phe!',
+    controls: 'Chọn quân mình rồi chạm giao điểm kề còn trống để đi',
+    badge: '☯️',
+    accentColor: 'from-emerald-500/20 to-teal-500/10 border-emerald-500/40',
+  },
+  {
+    id: 'cangua',
+    title: 'Cờ Cá Ngựa',
+    subtitle: '4 Chuồng Vui Nhộn',
+    description:
+      'Tung xúc xắc 1 hoặc 6 để xuất chuồng, chạy đua 56 ô, đá ngựa đối thủ và về chuồng đích!',
+    controls: 'Bấm Tung xúc xắc rồi chọn chú ngựa muốn đi',
+    badge: '🐴',
+    accentColor: 'from-pink-500/20 to-rose-500/10 border-pink-500/40',
+  },
+  {
+    id: 'snakes_ladders',
+    title: 'Rắn và Thang',
+    subtitle: 'Bàn Cờ 100 Ô',
+    description:
+      'Tung xúc xắc leo bảng 10×10: gặp thang trèo lên cao, gặp rắn tụt xuống! Chạm ô 100 trước để thắng.',
+    controls: 'Bấm Tung xúc xắc để di chuyển',
+    badge: '🪜',
+    accentColor: 'from-lime-500/20 to-green-500/10 border-lime-500/40',
+  },
+  {
+    id: 'battleship',
+    title: 'Bắn Tàu',
+    subtitle: 'Hải Chiến 8×8',
+    description:
+      'Sắp xếp hạm đội 4 chiến hạm và bắn phá tọa độ đối thủ để đánh chìm toàn bộ tàu địch!',
+    controls: 'Chạm ô trên bản đồ địch để khai hỏa',
+    badge: '🚢',
+    accentColor: 'from-blue-500/20 to-cyan-500/10 border-blue-500/40',
   },
 ];

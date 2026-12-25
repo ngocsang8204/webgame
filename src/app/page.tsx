@@ -20,6 +20,11 @@ import CheckersGame from '@/components/CheckersGame';
 import OAnQuanGame from '@/components/OAnQuanGame';
 import DoraemonPetGame from '@/components/DoraemonPetGame';
 import TamagotchiGame from '@/components/TamagotchiGame';
+import ChessVariantGame from '@/components/ChessVariantGame';
+import CoGanhGame from '@/components/CoGanhGame';
+import CaNguaGame from '@/components/CaNguaGame';
+import SnakesLaddersGame from '@/components/SnakesLaddersGame';
+import BattleshipGame from '@/components/BattleshipGame';
 import {
   GAME_CATALOG,
   type GameId,
@@ -33,6 +38,15 @@ const PhaserGame = dynamic(() => import('@/components/PhaserGame'), {
   loading: () => (
     <div className="flex w-full max-w-[800px] aspect-[4/3] items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-400">
       Đang tải trò chơi...
+    </div>
+  ),
+});
+
+const DungeonGame = dynamic(() => import('@/components/DungeonGame'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex w-full max-w-[800px] aspect-[800/544] items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-slate-400">
+      Đang tải Hầm Ngục...
     </div>
   ),
 });
@@ -346,6 +360,55 @@ export default function Home() {
           onScoreChange={setScore}
           onGameFinished={(finalScore) =>
             void saveScore('tamagotchi', finalScore)
+          }
+        />
+      ) : selectedGame === 'dungeon' ? (
+        <DungeonGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('dungeon', finalScore)
+          }
+        />
+      ) : selectedGame === 'chess_extinction' ||
+        selectedGame === 'chess_atomic' ||
+        selectedGame === 'chess_3check' ||
+        selectedGame === 'chess_setup' ? (
+        <ChessVariantGame
+          key={selectedGame}
+          variant={selectedGame}
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore(selectedGame, finalScore)
+          }
+        />
+      ) : selectedGame === 'coganh' ? (
+        <CoGanhGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('coganh', finalScore)}
+        />
+      ) : selectedGame === 'cangua' ? (
+        <CaNguaGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) => void saveScore('cangua', finalScore)}
+        />
+      ) : selectedGame === 'snakes_ladders' ? (
+        <SnakesLaddersGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('snakes_ladders', finalScore)
+          }
+        />
+      ) : selectedGame === 'battleship' ? (
+        <BattleshipGame
+          currentScore={score}
+          onScoreChange={setScore}
+          onGameFinished={(finalScore) =>
+            void saveScore('battleship', finalScore)
           }
         />
       ) : (

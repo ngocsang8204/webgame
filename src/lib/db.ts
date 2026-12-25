@@ -46,6 +46,15 @@ const UserSchema = new Schema<UserDocument>(
       oanquan: { type: Number, default: 0 },
       doraemon: { type: Number, default: 0 },
       tamagotchi: { type: Number, default: 0 },
+      dungeon: { type: Number, default: 0 },
+      chess_extinction: { type: Number, default: 0 },
+      chess_atomic: { type: Number, default: 0 },
+      chess_3check: { type: Number, default: 0 },
+      chess_setup: { type: Number, default: 0 },
+      coganh: { type: Number, default: 0 },
+      cangua: { type: Number, default: 0 },
+      snakes_ladders: { type: Number, default: 0 },
+      battleship: { type: Number, default: 0 },
     },
   },
   { timestamps: true }
@@ -120,6 +129,15 @@ export function toPublicUser(user: StoredUser): PublicUser {
       oanquan: user.scores?.oanquan ?? 0,
       doraemon: user.scores?.doraemon ?? 0,
       tamagotchi: user.scores?.tamagotchi ?? 0,
+      dungeon: user.scores?.dungeon ?? 0,
+      chess_extinction: user.scores?.chess_extinction ?? 0,
+      chess_atomic: user.scores?.chess_atomic ?? 0,
+      chess_3check: user.scores?.chess_3check ?? 0,
+      chess_setup: user.scores?.chess_setup ?? 0,
+      coganh: user.scores?.coganh ?? 0,
+      cangua: user.scores?.cangua ?? 0,
+      snakes_ladders: user.scores?.snakes_ladders ?? 0,
+      battleship: user.scores?.battleship ?? 0,
     },
   };
 }
@@ -156,6 +174,15 @@ export async function findUserByUsername(
         oanquan: 0,
         doraemon: 0,
         tamagotchi: 0,
+        dungeon: 0,
+        chess_extinction: 0,
+        chess_atomic: 0,
+        chess_3check: 0,
+        chess_setup: 0,
+        coganh: 0,
+        cangua: 0,
+        snakes_ladders: 0,
+        battleship: 0,
       },
     };
   }
@@ -193,6 +220,15 @@ export async function findUserById(id: string): Promise<StoredUser | null> {
         oanquan: 0,
         doraemon: 0,
         tamagotchi: 0,
+        dungeon: 0,
+        chess_extinction: 0,
+        chess_atomic: 0,
+        chess_3check: 0,
+        chess_setup: 0,
+        coganh: 0,
+        cangua: 0,
+        snakes_ladders: 0,
+        battleship: 0,
       },
     };
   }
@@ -225,6 +261,15 @@ export async function createUser(
     oanquan: 0,
     doraemon: 0,
     tamagotchi: 0,
+    dungeon: 0,
+    chess_extinction: 0,
+    chess_atomic: 0,
+    chess_3check: 0,
+    chess_setup: 0,
+    coganh: 0,
+    cangua: 0,
+    snakes_ladders: 0,
+    battleship: 0,
   };
 
   if (isMongoConfigured()) {
@@ -289,6 +334,15 @@ export async function updateUserHighScore(
       oanquan: doc.scores.oanquan ?? 0,
       doraemon: doc.scores.doraemon ?? 0,
       tamagotchi: doc.scores.tamagotchi ?? 0,
+      dungeon: doc.scores.dungeon ?? 0,
+      chess_extinction: doc.scores.chess_extinction ?? 0,
+      chess_atomic: doc.scores.chess_atomic ?? 0,
+      chess_3check: doc.scores.chess_3check ?? 0,
+      chess_setup: doc.scores.chess_setup ?? 0,
+      coganh: doc.scores.coganh ?? 0,
+      cangua: doc.scores.cangua ?? 0,
+      snakes_ladders: doc.scores.snakes_ladders ?? 0,
+      battleship: doc.scores.battleship ?? 0,
     };
   }
 

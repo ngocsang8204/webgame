@@ -22,6 +22,15 @@ const VALID_GAMES: GameId[] = [
   'oanquan',
   'doraemon',
   'tamagotchi',
+  'dungeon',
+  'chess_extinction',
+  'chess_atomic',
+  'chess_3check',
+  'chess_setup',
+  'coganh',
+  'cangua',
+  'snakes_ladders',
+  'battleship',
 ];
 
 export async function POST(request: Request) {

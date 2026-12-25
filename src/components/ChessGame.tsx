@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import RoomPanel from '@/components/RoomPanel';
+import ChessPieceSvg from '@/components/ChessPieceSvg';
 import type { GameRoom, RoomStatus, RoomWinner } from '@/lib/rooms';
 
 export type ChessDifficulty = 'easy' | 'medium' | 'hard';
@@ -621,10 +622,10 @@ export default function ChessGame({
                     }`}
                 >
                   {cell && (
-                    <img
-                      src={getPieceImageSrc(cell.type, cell.color)}
-                      alt={`${cell.color}${cell.type}`}
-                      className="h-[84%] w-[84%] scale-150 object-contain drop-shadow pointer-events-none"
+                    <ChessPieceSvg
+                      type={cell.type}
+                      color={cell.color}
+                      className="h-[88%] w-[88%]"
                     />
                   )}
 

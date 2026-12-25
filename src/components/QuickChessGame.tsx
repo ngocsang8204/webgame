@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import RoomPanel from '@/components/RoomPanel';
+import ChessPieceSvg from '@/components/ChessPieceSvg';
 import type { GameRoom, RoomStatus, RoomWinner } from '@/lib/rooms';
 import {
   applyQCMove,
@@ -1018,10 +1019,10 @@ export default function QuickChessGame({
                   }`}
                 >
                   {piece && (
-                    <img
-                      src={getPieceSrc(piece.type, piece.color)}
-                      alt={`${piece.color}${piece.type}`}
-                      className="h-[88%] w-[88%] scale-125 object-contain drop-shadow pointer-events-none"
+                    <ChessPieceSvg
+                      type={piece.type}
+                      color={piece.color}
+                      className="h-[84%] w-[84%]"
                     />
                   )}
 
